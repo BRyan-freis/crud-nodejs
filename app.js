@@ -11,6 +11,8 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(express.static('public'));
 
+// criação do metódo crud 
+
 // create (cadastro)
 app.post('/usuarios', (req, res) => {
     const {nome, email, telefone} = req.body;
@@ -26,6 +28,28 @@ app.get('/usuarios', (req, res) => {
     db.query('select * from usuarios', (err, rows) => {
         if(err) return res.status(500).json(err);
         res.json(rows);
+    });
+});
+
+// update (alteração)
+app.put('/usuarios/:id', (req, res)=> {
+    const {nome, email, telefone} = req.body;
+    const {id} = req.params;
+    
+    const sql = 'update usuarios set nome=?, email=?, telefone=? where id=?';
+     db.query(sql, [nome, email, telefone, id], (err) => {
+        if(err) return res.status(500).json(err);
+        res.json({message: 'usuário atualizado!'});
+    });
+});
+
+//delete (exclusão)
+app.delete('/usuarios/:id', (req, res) => {
+    const { id } = req.params;
+    db.query('DELETE FROM usuarios WHERE id = ?', [id], (err) => {
+        if (err) return res.status(500).json(err);
+       
+        res.json({ message: 'Usuário removido!' });
     });
 });
 
